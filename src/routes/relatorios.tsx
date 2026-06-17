@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AppShell, PageHeader } from "@/components/AppShell";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   Calendar,
   Users as UsersIcon,
@@ -41,6 +41,14 @@ import {
   SheetTitle,
   SheetDescription,
 } from "@/components/ui/sheet";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
 import {
   dataset,
   applyFilters,
@@ -95,6 +103,9 @@ function RelatoriosPage() {
   const [selectedStatus, setSelectedStatus] = useState<RStatus | null>(null);
   const [generating, setGenerating] = useState(false);
   const [drillCategory, setDrillCategory] = useState<string | null>(null);
+  const [typeDialog, setTypeDialog] = useState<string | null>(null);
+  const [draft, setDraft] = useState<ReportFilters>(initialFilters);
+  const chartsRef = useRef<HTMLDivElement | null>(null);
 
   const data = useMemo(() => {
     const effective: ReportFilters = {
@@ -205,6 +216,25 @@ function RelatoriosPage() {
   };
   const currentDetail = tipDetails[selectedType];
 
+  function openTypeDialog(id: string) {
+    setSelectedType(id);
+    setDraft({ ...filters });
+    setTypeDialog(id);
+  }
+
+  function applyTypeDialog() {
+    setFilters(draft);
+    setApplied(draft);
+    setSelectedStatus(draft.status && draft.status !== "all" ? (draft.status as RStatus) : null);
+    setTypeDialog(null);
+    toast.success("Filtro aplicado", {
+      description: types.find((t) => t.id === selectedType)?.t,
+    });
+    setTimeout(() => chartsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+  }
+
+  const dialogTitle = types.find((t) => t.id === typeDialog)?.t ?? "Filtro";
+
   return (
     <AppShell>
       <PageHeader title="Relatórios" subtitle="Gere relatórios operacionais e gerenciais com filtros personalizados." />
@@ -220,8 +250,7 @@ function RelatoriosPage() {
                 <button
                   key={t.id}
                   onClick={() => {
-                    setSelectedType(t.id);
-                    toast(`Relatório selecionado: ${t.t}`);
+                    openTypeDialog(t.id);
                   }}
                   className={`card-base card-hover p-3 text-left transition-all ${
                     active ? "ring-2 ring-brand bg-accent" : ""
@@ -378,7 +407,7 @@ function RelatoriosPage() {
         </div>
 
         {/* Charts */}
-        <div className="grid gap-4 xl:grid-cols-3">
+        <div ref={chartsRef} className="grid gap-4 xl:grid-cols-3">
           <div className="card-base p-5">
             <h3 className="mb-2 text-sm font-semibold">Chamados por Status</h3>
             <div className="grid grid-cols-2 items-center gap-3">
@@ -568,6 +597,96 @@ function RelatoriosPage() {
           </div>
         </SheetContent>
       </Sheet>
+
+      <Dialog open={!!typeDialog} onOpenChange={(o) => !o && setTypeDialog(null)}>
+        <DialogContent className="sm:max-w-[460px]">
+          <DialogHeader>
+            <DialogTitle>{dialogTitle}</DialogTitle>
+            <DialogDescription>
+              Defina os parâmetros do relatório. Ao confirmar, a página rola até os gráficos com o filtro aplicado.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3 py-1">
+            {typeDialog === "periodo" && (
+              <div className="grid grid-cols-2 gap-3">
+                <Field label="De">
+                  <input type="date" className="h-10 w-full rounded-lg border border-border bg-card px-3 text-sm"
+                    value={draft.from ?? ""} onChange={(e) => setDraft((d) => ({ ...d, from: e.target.value || undefined }))} />
+                </Field>
+                <Field label="Até">
+                  <input type="date" className="h-10 w-full rounded-lg border border-border bg-card px-3 text-sm"
+                    value={draft.to ?? ""} onChange={(e) => setDraft((d) => ({ ...d, to: e.target.value || undefined }))} />
+                </Field>
+              </div>
+            )}
+            {typeDialog === "setor" && (
+              <Field label="Setor">
+                <select className="h-10 w-full rounded-lg border border-border bg-card px-3 text-sm"
+                  value={draft.sector ?? "all"} onChange={(e) => setDraft((d) => ({ ...d, sector: e.target.value, category: "all" }))}>
+                  <option value="all">Todos os setores</option>
+                  {SECTORS.map((s) => <option key={s} value={s}>{s}</option>)}
+                </select>
+              </Field>
+            )}
+            {typeDialog === "categoria" && (
+              <>
+                <Field label="Setor (opcional)">
+                  <select className="h-10 w-full rounded-lg border border-border bg-card px-3 text-sm"
+                    value={draft.sector ?? "all"} onChange={(e) => setDraft((d) => ({ ...d, sector: e.target.value, category: "all" }))}>
+                    <option value="all">Todos os setores</option>
+                    {SECTORS.map((s) => <option key={s} value={s}>{s}</option>)}
+                  </select>
+                </Field>
+                <Field label="Categoria">
+                  <select className="h-10 w-full rounded-lg border border-border bg-card px-3 text-sm"
+                    value={draft.category ?? "all"} onChange={(e) => setDraft((d) => ({ ...d, category: e.target.value }))}>
+                    <option value="all">Todas as categorias</option>
+                    {Array.from(new Set(
+                      draft.sector && draft.sector !== "all"
+                        ? CATEGORIES_BY_SECTOR[draft.sector] ?? []
+                        : Object.values(CATEGORIES_BY_SECTOR).flat()
+                    )).map((c) => <option key={c} value={c}>{c}</option>)}
+                  </select>
+                </Field>
+              </>
+            )}
+            {typeDialog === "responsavel" && (
+              <Field label="Responsável">
+                <select className="h-10 w-full rounded-lg border border-border bg-card px-3 text-sm"
+                  value={draft.responsavel ?? "all"} onChange={(e) => setDraft((d) => ({ ...d, responsavel: e.target.value }))}>
+                  <option value="all">Todos os responsáveis</option>
+                  {RESPONSAVEIS.map((r) => <option key={r} value={r}>{r}</option>)}
+                </select>
+              </Field>
+            )}
+            {typeDialog === "status" && (
+              <Field label="Status">
+                <select className="h-10 w-full rounded-lg border border-border bg-card px-3 text-sm"
+                  value={draft.status ?? "all"} onChange={(e) => setDraft((d) => ({ ...d, status: e.target.value as RStatus | "all" }))}>
+                  <option value="all">Todos os status</option>
+                  {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+                </select>
+              </Field>
+            )}
+            {(typeDialog === "sla" || typeDialog === "produtividade") && (
+              <div className="grid grid-cols-2 gap-3">
+                <Field label="De">
+                  <input type="date" className="h-10 w-full rounded-lg border border-border bg-card px-3 text-sm"
+                    value={draft.from ?? ""} onChange={(e) => setDraft((d) => ({ ...d, from: e.target.value || undefined }))} />
+                </Field>
+                <Field label="Até">
+                  <input type="date" className="h-10 w-full rounded-lg border border-border bg-card px-3 text-sm"
+                    value={draft.to ?? ""} onChange={(e) => setDraft((d) => ({ ...d, to: e.target.value || undefined }))} />
+                </Field>
+              </div>
+            )}
+          </div>
+          <DialogFooter>
+            <button onClick={() => setTypeDialog(null)} className="h-10 rounded-lg border border-border px-4 text-sm font-medium hover:bg-muted">Cancelar</button>
+            <button onClick={applyTypeDialog} className="h-10 rounded-lg bg-brand px-4 text-sm font-semibold text-brand-foreground hover:bg-brand/90">Aplicar e ver gráficos</button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </AppShell>
   );
 }
@@ -588,14 +707,14 @@ function SlaGauge({ pct }: { pct: number }) {
   const large = clamped > 50 ? 1 : 0;
   return (
     <div className="flex flex-col items-center">
-      <div className="relative">
-        <svg viewBox="0 0 200 120" className="w-[260px]">
+      <div className="relative w-[260px]">
+        <svg viewBox="0 0 200 120" className="block w-full">
           <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="oklch(0.92 0.005 270)" strokeWidth="20" strokeLinecap="round" />
           <path d={`M 20 100 A 80 80 0 ${large} 1 ${ex.toFixed(2)} ${ey.toFixed(2)}`} fill="none" stroke="var(--info)" strokeWidth="20" strokeLinecap="round" />
         </svg>
-        <div className="absolute inset-x-0 top-12 text-center">
-          <div className="text-3xl font-bold">{clamped.toFixed(1).replace(".", ",")}%</div>
-          <div className="text-xs text-muted-foreground">Dentro do SLA</div>
+        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-end pb-3 text-center">
+          <div className="text-3xl font-bold leading-none">{clamped.toFixed(1).replace(".", ",")}%</div>
+          <div className="mt-1 text-xs text-muted-foreground">Dentro do SLA</div>
         </div>
       </div>
       <div className="mt-2 flex w-[260px] justify-between text-xs text-muted-foreground">

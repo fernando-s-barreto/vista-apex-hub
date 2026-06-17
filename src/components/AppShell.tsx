@@ -1,5 +1,5 @@
-import { Link, useRouterState } from "@tanstack/react-router";
-import { useState, type ReactNode } from "react";
+import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   LayoutDashboard,
   PlusCircle,
@@ -11,9 +11,10 @@ import {
   ChevronsLeft,
   ChevronsRight,
   ChevronDown,
-  Flame,
+  LogOut,
 } from "lucide-react";
 import { useUnreadCount, useStore } from "@/store/demands";
+import logo from "@/assets/logo-ituniverse.png.asset.json";
 
 type NavItem = {
   to: string;
@@ -43,19 +44,32 @@ const nav: NavItem[] = [
   { to: "/administracao", label: "Administração", icon: Settings },
 ];
 
-const adminSub = [
-  { to: "/administracao", label: "Usuários" },
-  { to: "/administracao", label: "Setores" },
-  { to: "/administracao", label: "Categorias" },
-  { to: "/administracao", label: "SLA" },
-  { to: "/administracao", label: "Configurações Gerais" },
+const adminSub: { key: string; label: string }[] = [
+  { key: "usuarios", label: "Usuários" },
+  { key: "setores", label: "Setores" },
+  { key: "categorias", label: "Categorias" },
+  { key: "sla", label: "SLA" },
+  { key: "config", label: "Configurações Gerais" },
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const search = useRouterState({ select: (s) => s.location.search as Record<string, unknown> });
+  const navigate = useNavigate();
   const unread = useUnreadCount();
   const user = useStore((s) => s.currentUser);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const authed = localStorage.getItem("itu_auth") === "1";
+    if (!authed) navigate({ to: "/login" });
+  }, [navigate]);
+
+  function signOut() {
+    try { localStorage.removeItem("itu_auth"); } catch {}
+    navigate({ to: "/login" });
+  }
 
   return (
     <div className="flex min-h-screen bg-background">
@@ -63,9 +77,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         className={`flex flex-col ${collapsed ? "w-[78px]" : "w-[260px]"} shrink-0 bg-sidebar text-sidebar-foreground transition-all duration-200`}
       >
         <div className="flex flex-col items-center gap-2 px-4 pt-6 pb-5">
-          <div className="grid h-12 w-12 place-items-center rounded-full bg-brand text-brand-foreground shadow-lg">
-            <Flame className="h-6 w-6" />
-          </div>
+          <img
+            src={logo.url}
+            alt="IT Universe"
+            className="h-12 w-12 object-contain drop-shadow-[0_4px_12px_rgba(239,57,53,0.45)]"
+          />
           {!collapsed && (
             <div className="text-center leading-tight">
               <div className="text-[15px] font-bold tracking-wide">IT UNIVERSE</div>
@@ -132,16 +148,24 @@ export function AppShell({ children }: { children: ReactNode }) {
                 )}
                 {item.to === "/administracao" && active && !collapsed && (
                   <div className="ml-4 mt-1 space-y-0.5 border-l border-white/10 pl-3">
-                    {adminSub.map((s) => (
-                      <Link
-                        key={s.label}
-                        to={s.to}
-                        className="block rounded-md px-2.5 py-1.5 text-[13px] text-sidebar-muted hover:text-sidebar-foreground"
-                      >
-                        <span className="mr-2 inline-block h-1.5 w-1.5 rounded-full bg-current opacity-60" />
-                        {s.label}
-                      </Link>
-                    ))}
+                    {adminSub.map((s) => {
+                      const subActive = pathname === "/administracao" && (search?.m === s.key || (!search?.m && s.key === "usuarios"));
+                      return (
+                        <Link
+                          key={s.key}
+                          to="/administracao"
+                          search={{ m: s.key }}
+                          className={`block rounded-md px-2.5 py-1.5 text-[13px] ${
+                            subActive
+                              ? "text-sidebar-foreground font-semibold"
+                              : "text-sidebar-muted hover:text-sidebar-foreground"
+                          }`}
+                        >
+                          <span className={`mr-2 inline-block h-1.5 w-1.5 rounded-full ${subActive ? "bg-brand" : "bg-current opacity-60"}`} />
+                          {s.label}
+                        </Link>
+                      );
+                    })}
                   </div>
                 )}
               </div>
@@ -162,7 +186,15 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </div>
               </div>
             )}
-            {!collapsed && <ChevronDown className="h-4 w-4 text-sidebar-muted" />}
+            {!collapsed && (
+              <button
+                onClick={signOut}
+                title="Sair"
+                className="grid h-7 w-7 place-items-center rounded-md text-sidebar-muted hover:bg-white/10 hover:text-sidebar-foreground"
+              >
+                <LogOut className="h-4 w-4" />
+              </button>
+            )}
           </div>
         </div>
 

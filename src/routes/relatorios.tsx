@@ -407,7 +407,7 @@ function RelatoriosPage() {
         </div>
 
         {/* Charts */}
-        <div className="grid gap-4 xl:grid-cols-3">
+        <div ref={chartsRef} className="grid gap-4 xl:grid-cols-3">
           <div className="card-base p-5">
             <h3 className="mb-2 text-sm font-semibold">Chamados por Status</h3>
             <div className="grid grid-cols-2 items-center gap-3">
@@ -597,6 +597,96 @@ function RelatoriosPage() {
           </div>
         </SheetContent>
       </Sheet>
+
+      <Dialog open={!!typeDialog} onOpenChange={(o) => !o && setTypeDialog(null)}>
+        <DialogContent className="sm:max-w-[460px]">
+          <DialogHeader>
+            <DialogTitle>{dialogTitle}</DialogTitle>
+            <DialogDescription>
+              Defina os parâmetros do relatório. Ao confirmar, a página rola até os gráficos com o filtro aplicado.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3 py-1">
+            {typeDialog === "periodo" && (
+              <div className="grid grid-cols-2 gap-3">
+                <Field label="De">
+                  <input type="date" className="h-10 w-full rounded-lg border border-border bg-card px-3 text-sm"
+                    value={draft.from ?? ""} onChange={(e) => setDraft((d) => ({ ...d, from: e.target.value || undefined }))} />
+                </Field>
+                <Field label="Até">
+                  <input type="date" className="h-10 w-full rounded-lg border border-border bg-card px-3 text-sm"
+                    value={draft.to ?? ""} onChange={(e) => setDraft((d) => ({ ...d, to: e.target.value || undefined }))} />
+                </Field>
+              </div>
+            )}
+            {typeDialog === "setor" && (
+              <Field label="Setor">
+                <select className="h-10 w-full rounded-lg border border-border bg-card px-3 text-sm"
+                  value={draft.sector ?? "all"} onChange={(e) => setDraft((d) => ({ ...d, sector: e.target.value, category: "all" }))}>
+                  <option value="all">Todos os setores</option>
+                  {SECTORS.map((s) => <option key={s} value={s}>{s}</option>)}
+                </select>
+              </Field>
+            )}
+            {typeDialog === "categoria" && (
+              <>
+                <Field label="Setor (opcional)">
+                  <select className="h-10 w-full rounded-lg border border-border bg-card px-3 text-sm"
+                    value={draft.sector ?? "all"} onChange={(e) => setDraft((d) => ({ ...d, sector: e.target.value, category: "all" }))}>
+                    <option value="all">Todos os setores</option>
+                    {SECTORS.map((s) => <option key={s} value={s}>{s}</option>)}
+                  </select>
+                </Field>
+                <Field label="Categoria">
+                  <select className="h-10 w-full rounded-lg border border-border bg-card px-3 text-sm"
+                    value={draft.category ?? "all"} onChange={(e) => setDraft((d) => ({ ...d, category: e.target.value }))}>
+                    <option value="all">Todas as categorias</option>
+                    {Array.from(new Set(
+                      draft.sector && draft.sector !== "all"
+                        ? CATEGORIES_BY_SECTOR[draft.sector] ?? []
+                        : Object.values(CATEGORIES_BY_SECTOR).flat()
+                    )).map((c) => <option key={c} value={c}>{c}</option>)}
+                  </select>
+                </Field>
+              </>
+            )}
+            {typeDialog === "responsavel" && (
+              <Field label="Responsável">
+                <select className="h-10 w-full rounded-lg border border-border bg-card px-3 text-sm"
+                  value={draft.responsavel ?? "all"} onChange={(e) => setDraft((d) => ({ ...d, responsavel: e.target.value }))}>
+                  <option value="all">Todos os responsáveis</option>
+                  {RESPONSAVEIS.map((r) => <option key={r} value={r}>{r}</option>)}
+                </select>
+              </Field>
+            )}
+            {typeDialog === "status" && (
+              <Field label="Status">
+                <select className="h-10 w-full rounded-lg border border-border bg-card px-3 text-sm"
+                  value={draft.status ?? "all"} onChange={(e) => setDraft((d) => ({ ...d, status: e.target.value as RStatus | "all" }))}>
+                  <option value="all">Todos os status</option>
+                  {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+                </select>
+              </Field>
+            )}
+            {(typeDialog === "sla" || typeDialog === "produtividade") && (
+              <div className="grid grid-cols-2 gap-3">
+                <Field label="De">
+                  <input type="date" className="h-10 w-full rounded-lg border border-border bg-card px-3 text-sm"
+                    value={draft.from ?? ""} onChange={(e) => setDraft((d) => ({ ...d, from: e.target.value || undefined }))} />
+                </Field>
+                <Field label="Até">
+                  <input type="date" className="h-10 w-full rounded-lg border border-border bg-card px-3 text-sm"
+                    value={draft.to ?? ""} onChange={(e) => setDraft((d) => ({ ...d, to: e.target.value || undefined }))} />
+                </Field>
+              </div>
+            )}
+          </div>
+          <DialogFooter>
+            <button onClick={() => setTypeDialog(null)} className="h-10 rounded-lg border border-border px-4 text-sm font-medium hover:bg-muted">Cancelar</button>
+            <button onClick={applyTypeDialog} className="h-10 rounded-lg bg-brand px-4 text-sm font-semibold text-brand-foreground hover:bg-brand/90">Aplicar e ver gráficos</button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </AppShell>
   );
 }

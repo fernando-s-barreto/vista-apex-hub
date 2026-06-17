@@ -25,6 +25,9 @@ export const Route = createFileRoute("/administracao")({
       { name: "description", content: "Gerencie usuários, setores, categorias, SLA e configurações da plataforma." },
     ],
   }),
+  validateSearch: (s: Record<string, unknown>) => ({
+    m: typeof s.m === "string" ? s.m : undefined,
+  }),
   component: AdminPage,
 });
 
@@ -54,13 +57,21 @@ const activityIcon = {
 const ROLES: RoleName[] = ["Administrador", "Gestor", "Analista", "Solicitante"];
 
 function AdminPage() {
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
   const {
     users, sectors, categories, slas, activities,
     addUser, updateUser, toggleUserStatus,
     addSector, addCategory, updateSla,
   } = useAdmin();
 
-  const [active, setActive] = useState<ModuleKey>("usuarios");
+  const active: ModuleKey = (["usuarios", "setores", "categorias", "sla", "config"] as const).includes(
+    search.m as ModuleKey,
+  )
+    ? (search.m as ModuleKey)
+    : "usuarios";
+  const setActive = (k: ModuleKey) =>
+    navigate({ search: { m: k }, replace: true });
   const [q, setQ] = useState("");
   const [sectorF, setSectorF] = useState("");
   const [roleF, setRoleF] = useState("");
@@ -312,7 +323,7 @@ function AdminPage() {
               {[
                 { l: "Nome da empresa", v: "IT Universe Corp" },
                 { l: "CNPJ", v: "00.000.000/0001-00" },
-                { l: "Endereço", v: "Av. Paulista, 1000 — São Paulo/SP" },
+                { l: "Endereço", v: "R. Narciso Sturlini, 62 - Centro, Osasco - SP, 06018-090" },
                 { l: "Telefone", v: "(11) 4000-0000" },
                 { l: "Nome da plataforma", v: "IT Universe Demand Manager" },
                 { l: "Tema padrão", v: "Claro" },

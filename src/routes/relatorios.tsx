@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AppShell, PageHeader } from "@/components/AppShell";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   Calendar,
   Users as UsersIcon,
@@ -41,6 +41,14 @@ import {
   SheetTitle,
   SheetDescription,
 } from "@/components/ui/sheet";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
 import {
   dataset,
   applyFilters,
@@ -95,6 +103,9 @@ function RelatoriosPage() {
   const [selectedStatus, setSelectedStatus] = useState<RStatus | null>(null);
   const [generating, setGenerating] = useState(false);
   const [drillCategory, setDrillCategory] = useState<string | null>(null);
+  const [typeDialog, setTypeDialog] = useState<string | null>(null);
+  const [draft, setDraft] = useState<ReportFilters>(initialFilters);
+  const chartsRef = useRef<HTMLDivElement | null>(null);
 
   const data = useMemo(() => {
     const effective: ReportFilters = {
@@ -205,6 +216,25 @@ function RelatoriosPage() {
   };
   const currentDetail = tipDetails[selectedType];
 
+  function openTypeDialog(id: string) {
+    setSelectedType(id);
+    setDraft({ ...filters });
+    setTypeDialog(id);
+  }
+
+  function applyTypeDialog() {
+    setFilters(draft);
+    setApplied(draft);
+    setSelectedStatus(draft.status && draft.status !== "all" ? (draft.status as RStatus) : null);
+    setTypeDialog(null);
+    toast.success("Filtro aplicado", {
+      description: types.find((t) => t.id === selectedType)?.t,
+    });
+    setTimeout(() => chartsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+  }
+
+  const dialogTitle = types.find((t) => t.id === typeDialog)?.t ?? "Filtro";
+
   return (
     <AppShell>
       <PageHeader title="Relatórios" subtitle="Gere relatórios operacionais e gerenciais com filtros personalizados." />
@@ -220,8 +250,7 @@ function RelatoriosPage() {
                 <button
                   key={t.id}
                   onClick={() => {
-                    setSelectedType(t.id);
-                    toast(`Relatório selecionado: ${t.t}`);
+                    openTypeDialog(t.id);
                   }}
                   className={`card-base card-hover p-3 text-left transition-all ${
                     active ? "ring-2 ring-brand bg-accent" : ""

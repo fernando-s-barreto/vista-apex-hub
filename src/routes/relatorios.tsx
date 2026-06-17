@@ -707,14 +707,14 @@ function SlaGauge({ pct }: { pct: number }) {
   const large = clamped > 50 ? 1 : 0;
   return (
     <div className="flex flex-col items-center">
-      <div className="relative">
-        <svg viewBox="0 0 200 120" className="w-[260px]">
+      <div className="relative w-[260px]">
+        <svg viewBox="0 0 200 120" className="block w-full">
           <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="oklch(0.92 0.005 270)" strokeWidth="20" strokeLinecap="round" />
           <path d={`M 20 100 A 80 80 0 ${large} 1 ${ex.toFixed(2)} ${ey.toFixed(2)}`} fill="none" stroke="var(--info)" strokeWidth="20" strokeLinecap="round" />
         </svg>
-        <div className="absolute inset-x-0 top-12 text-center">
-          <div className="text-3xl font-bold">{clamped.toFixed(1).replace(".", ",")}%</div>
-          <div className="text-xs text-muted-foreground">Dentro do SLA</div>
+        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-end pb-3 text-center">
+          <div className="text-3xl font-bold leading-none">{clamped.toFixed(1).replace(".", ",")}%</div>
+          <div className="mt-1 text-xs text-muted-foreground">Dentro do SLA</div>
         </div>
       </div>
       <div className="mt-2 flex w-[260px] justify-between text-xs text-muted-foreground">

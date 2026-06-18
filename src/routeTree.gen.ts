@@ -19,6 +19,7 @@ import { Route as BaseConhecimentoRouteImport } from './routes/base-conhecimento
 import { Route as AdministracaoRouteImport } from './routes/administracao'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ChamadosIndexRouteImport } from './routes/chamados.index'
+import { Route as RelatoriosLeaderboardRouteImport } from './routes/relatorios.leaderboard'
 import { Route as ChamadosIdRouteImport } from './routes/chamados.$id'
 
 const SolicitarRoute = SolicitarRouteImport.update({
@@ -71,6 +72,11 @@ const ChamadosIndexRoute = ChamadosIndexRouteImport.update({
   path: '/',
   getParentRoute: () => ChamadosRoute,
 } as any)
+const RelatoriosLeaderboardRoute = RelatoriosLeaderboardRouteImport.update({
+  id: '/leaderboard',
+  path: '/leaderboard',
+  getParentRoute: () => RelatoriosRoute,
+} as any)
 const ChamadosIdRoute = ChamadosIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -85,9 +91,10 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/meus-chamados': typeof MeusChamadosRoute
   '/notificacoes': typeof NotificacoesRoute
-  '/relatorios': typeof RelatoriosRoute
+  '/relatorios': typeof RelatoriosRouteWithChildren
   '/solicitar': typeof SolicitarRoute
   '/chamados/$id': typeof ChamadosIdRoute
+  '/relatorios/leaderboard': typeof RelatoriosLeaderboardRoute
   '/chamados/': typeof ChamadosIndexRoute
 }
 export interface FileRoutesByTo {
@@ -97,9 +104,10 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/meus-chamados': typeof MeusChamadosRoute
   '/notificacoes': typeof NotificacoesRoute
-  '/relatorios': typeof RelatoriosRoute
+  '/relatorios': typeof RelatoriosRouteWithChildren
   '/solicitar': typeof SolicitarRoute
   '/chamados/$id': typeof ChamadosIdRoute
+  '/relatorios/leaderboard': typeof RelatoriosLeaderboardRoute
   '/chamados': typeof ChamadosIndexRoute
 }
 export interface FileRoutesById {
@@ -111,9 +119,10 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/meus-chamados': typeof MeusChamadosRoute
   '/notificacoes': typeof NotificacoesRoute
-  '/relatorios': typeof RelatoriosRoute
+  '/relatorios': typeof RelatoriosRouteWithChildren
   '/solicitar': typeof SolicitarRoute
   '/chamados/$id': typeof ChamadosIdRoute
+  '/relatorios/leaderboard': typeof RelatoriosLeaderboardRoute
   '/chamados/': typeof ChamadosIndexRoute
 }
 export interface FileRouteTypes {
@@ -129,6 +138,7 @@ export interface FileRouteTypes {
     | '/relatorios'
     | '/solicitar'
     | '/chamados/$id'
+    | '/relatorios/leaderboard'
     | '/chamados/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -141,6 +151,7 @@ export interface FileRouteTypes {
     | '/relatorios'
     | '/solicitar'
     | '/chamados/$id'
+    | '/relatorios/leaderboard'
     | '/chamados'
   id:
     | '__root__'
@@ -154,6 +165,7 @@ export interface FileRouteTypes {
     | '/relatorios'
     | '/solicitar'
     | '/chamados/$id'
+    | '/relatorios/leaderboard'
     | '/chamados/'
   fileRoutesById: FileRoutesById
 }
@@ -165,7 +177,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   MeusChamadosRoute: typeof MeusChamadosRoute
   NotificacoesRoute: typeof NotificacoesRoute
-  RelatoriosRoute: typeof RelatoriosRoute
+  RelatoriosRoute: typeof RelatoriosRouteWithChildren
   SolicitarRoute: typeof SolicitarRoute
 }
 
@@ -241,6 +253,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ChamadosIndexRouteImport
       parentRoute: typeof ChamadosRoute
     }
+    '/relatorios/leaderboard': {
+      id: '/relatorios/leaderboard'
+      path: '/leaderboard'
+      fullPath: '/relatorios/leaderboard'
+      preLoaderRoute: typeof RelatoriosLeaderboardRouteImport
+      parentRoute: typeof RelatoriosRoute
+    }
     '/chamados/$id': {
       id: '/chamados/$id'
       path: '/$id'
@@ -265,6 +284,18 @@ const ChamadosRouteWithChildren = ChamadosRoute._addFileChildren(
   ChamadosRouteChildren,
 )
 
+interface RelatoriosRouteChildren {
+  RelatoriosLeaderboardRoute: typeof RelatoriosLeaderboardRoute
+}
+
+const RelatoriosRouteChildren: RelatoriosRouteChildren = {
+  RelatoriosLeaderboardRoute: RelatoriosLeaderboardRoute,
+}
+
+const RelatoriosRouteWithChildren = RelatoriosRoute._addFileChildren(
+  RelatoriosRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdministracaoRoute: AdministracaoRoute,
@@ -273,7 +304,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   MeusChamadosRoute: MeusChamadosRoute,
   NotificacoesRoute: NotificacoesRoute,
-  RelatoriosRoute: RelatoriosRoute,
+  RelatoriosRoute: RelatoriosRouteWithChildren,
   SolicitarRoute: SolicitarRoute,
 }
 export const routeTree = rootRouteImport

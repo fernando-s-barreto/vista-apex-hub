@@ -65,7 +65,7 @@ function LoginPage() {
                   autoFocus
                   value={login}
                   onChange={(e) => setLogin(e.target.value)}
-                  placeholder="estagiario"
+                  placeholder="Usuário"
                   className="h-11 w-full rounded-lg border border-white/10 bg-white/[0.04] pl-9 pr-3 text-sm text-white placeholder:text-white/30 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"
                 />
               </div>
@@ -78,7 +78,7 @@ function LoginPage() {
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••"
+                  placeholder="Senha"
                   className="h-11 w-full rounded-lg border border-white/10 bg-white/[0.04] pl-9 pr-3 text-sm text-white placeholder:text-white/30 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"
                 />
               </div>
@@ -93,12 +93,6 @@ function LoginPage() {
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
             {loading ? "Entrando..." : "Entrar"}
           </button>
-
-          <div className="mt-4 rounded-lg border border-white/10 bg-white/[0.03] p-3 text-[11px] text-white/60">
-            <div className="font-semibold text-white/80">Acesso demo</div>
-            Usuário: <span className="font-mono text-white">estagiario</span> · Senha:{" "}
-            <span className="font-mono text-white">tcc123</span>
-          </div>
         </form>
 
         <div className="mt-6 text-[11px] text-white/40">© IT Universe · Demand Manager</div>

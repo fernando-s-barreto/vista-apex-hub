@@ -19,6 +19,7 @@ import {
   FileSpreadsheet,
   X,
   Loader2,
+  Trophy,
 } from "lucide-react";
 import {
   PieChart,
@@ -239,7 +240,22 @@ function RelatoriosPage() {
     <AppShell>
       <PageHeader title="Relatórios" subtitle="Gere relatórios operacionais e gerenciais com filtros personalizados." />
 
-      <div className="space-y-5 px-8 pb-10">
+      <div className="space-y-5 px-4 pb-10 sm:px-6 lg:px-8">
+        {/* Leaderboard CTA */}
+        <a
+          href="/relatorios/leaderboard"
+          className="card-base card-hover flex items-center gap-4 p-5"
+        >
+          <div className="grid h-12 w-12 place-items-center rounded-xl bg-gradient-to-br from-warning to-brand text-white shadow-lg">
+            <Trophy className="h-6 w-6" />
+          </div>
+          <div className="flex-1">
+            <div className="text-base font-bold">🏆 Leaderboard de Analistas</div>
+            <div className="text-sm text-muted-foreground">Ranking de produtividade, SLA e satisfação — pódio e medalhas.</div>
+          </div>
+          <span className="text-sm font-medium text-brand">Abrir →</span>
+        </a>
+
         {/* Tipos */}
         <div className="card-base p-5">
           <h2 className="mb-3 text-sm font-semibold">Tipos de Relatórios</h2>

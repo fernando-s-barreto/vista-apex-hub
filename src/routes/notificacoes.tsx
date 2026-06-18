@@ -92,7 +92,7 @@ function NotificacoesPage() {
     <AppShell>
       <PageHeader title="Notificações" subtitle="Acompanhe alertas e atualizações sobre seus chamados e atividades." />
 
-      <div className="space-y-5 px-8 pb-10">
+      <div className="space-y-5 px-4 pb-10 sm:px-6 lg:px-8">
         <div className="card-base p-5">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border">
             <div className="flex gap-4">

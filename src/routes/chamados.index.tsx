@@ -134,7 +134,7 @@ function ChamadosPage() {
     <AppShell>
       <PageHeader title="Chamados Recebidos" subtitle="Atenda e gerencie todas as solicitações recebidas pelos setores." />
 
-      <div className="px-8 pb-10">
+      <div className="px-4 pb-10 sm:px-6 lg:px-8">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div className="inline-flex gap-1 rounded-lg border border-border bg-card p-1">
             <button

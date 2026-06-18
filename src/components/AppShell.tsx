@@ -16,7 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { useUnreadCount, useStore } from "@/store/demands";
-import logo from "@/assets/logo-ituniverse.png.asset.json";
+const logo = { url: "/logo-ituniverse.png" };
 import { ThemeToggle } from "@/components/ThemeToggle";
 
 type NavItem = {

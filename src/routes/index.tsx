@@ -1,5 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
 import { AppShell, PageHeader } from "@/components/AppShell";
+import { useStore, useUnreadCount } from "@/store/demands";
+import { slaInfo } from "@/lib/demand-utils";
 import {
   FolderOpen,
   Clock,
@@ -9,6 +13,11 @@ import {
   FileBarChart,
   Info,
   Star,
+  PlusCircle,
+  Inbox,
+  Bell,
+  Zap,
+  Timer,
 } from "lucide-react";
 import {
   PieChart,
@@ -159,6 +168,28 @@ function StarRating({ value }: { value: number }) {
 }
 
 function DashboardPage() {
+  const demands = useStore((s) => s.demands);
+  const unread = useUnreadCount();
+
+  // tick every minute to refresh SLA countdowns
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    const i = setInterval(() => setTick((t) => t + 1), 60000);
+    return () => clearInterval(i);
+  }, []);
+
+  const slaRisk = useMemo(() => {
+    return demands
+      .filter((d) => d.status !== "Concluído" && d.status !== "Cancelado")
+      .map((d) => ({ d, sla: slaInfo(d) }))
+      .filter((x) => x.sla.atRisk || x.sla.breached)
+      .sort((a, b) => (b.sla.breached ? 1 : 0) - (a.sla.breached ? 1 : 0) || b.sla.pct - a.sla.pct)
+      .slice(0, 5);
+  }, [demands]);
+
+  const myPending = demands.filter((d) => d.status === "Aberto" || d.status === "Em andamento").length;
+  const overdue = demands.filter((d) => slaInfo(d).breached).length;
+
   return (
     <AppShell>
       <PageHeader
@@ -176,13 +207,66 @@ function DashboardPage() {
         }
       />
 
-      <div className="space-y-5 px-8 pb-10">
+      <div className="space-y-5 px-4 pb-10 sm:px-6 lg:px-8">
+        {/* Atalhos rápidos */}
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <Shortcut to="/solicitar" icon={PlusCircle} title="Nova Solicitação" desc="Abrir um novo chamado" tone="brand" />
+          <Shortcut to="/meus-chamados" icon={Inbox} title="Meus Pendentes" desc={`${myPending} em aberto`} tone="info" />
+          <Shortcut to="/chamados" icon={AlertTriangle} title="Em Atraso" desc={`${overdue} fora do SLA`} tone="warning" />
+          <Shortcut to="/notificacoes" icon={Bell} title="Notificações" desc={`${unread} não lidas`} tone="dark" />
+        </div>
+
         {/* Row 1 — KPIs */}
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           <Kpi icon={FolderOpen} label="Demandas Abertas" value="1.248" delta="+12%" trend="up" tone="brand" />
           <Kpi icon={Clock} label="Em Andamento" value="512" delta="-8%" trend="down" tone="dark" />
           <Kpi icon={CheckCircle2} label="Concluídas" value="2.187" delta="+15%" trend="up" tone="success" />
           <Kpi icon={AlertTriangle} label="Em Atraso" value="142" delta="-5%" trend="up" tone="warning" />
+        </div>
+
+        {/* SLA tempo real */}
+        <div className="card-base p-5">
+          <div className="mb-3 flex items-center gap-2">
+            <div className="grid h-8 w-8 place-items-center rounded-lg bg-warning/15 text-warning">
+              <Timer className="h-4 w-4" />
+            </div>
+            <div>
+              <h3 className="text-sm font-bold">SLA — Atenção Imediata</h3>
+              <p className="text-xs text-muted-foreground">Chamados com prazo próximo de vencer ou já vencidos. Atualiza em tempo real.</p>
+            </div>
+            <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-brand/10 px-2.5 py-1 text-xs font-bold text-brand">
+              <Zap className="h-3 w-3" /> {slaRisk.length} em risco
+            </span>
+          </div>
+          {slaRisk.length === 0 ? (
+            <div className="rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
+              Nenhum chamado em risco no momento. 🎉
+            </div>
+          ) : (
+            <ul className="divide-y divide-border">
+              {slaRisk.map(({ d, sla }) => (
+                <li key={d.id}>
+                  <Link
+                    to="/chamados/$id"
+                    params={{ id: d.id }}
+                    className="flex items-center gap-3 py-3 hover:bg-muted/30"
+                  >
+                    <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: sla.color }} />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                        <span className="font-semibold tabular-nums">{d.protocol}</span>
+                        <span className="truncate">· {d.sector}</span>
+                      </div>
+                      <div className="truncate text-sm font-medium">{d.title}</div>
+                    </div>
+                    <span className="shrink-0 text-xs font-bold tabular-nums" style={{ color: sla.color }}>
+                      {sla.breached ? "VENCIDO" : sla.remaining}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
 
         {/* Row 2 — Strategic */}

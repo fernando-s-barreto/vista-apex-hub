@@ -12,9 +12,12 @@ import {
   ChevronsRight,
   ChevronDown,
   LogOut,
+  Menu,
+  X,
 } from "lucide-react";
 import { useUnreadCount, useStore } from "@/store/demands";
 import logo from "@/assets/logo-ituniverse.png.asset.json";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 type NavItem = {
   to: string;
@@ -54,6 +57,7 @@ const adminSub: { key: string; label: string }[] = [
 
 export function AppShell({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const search = useRouterState({ select: (s) => s.location.search as Record<string, unknown> });
   const navigate = useNavigate();
@@ -66,6 +70,9 @@ export function AppShell({ children }: { children: ReactNode }) {
     if (!authed) navigate({ to: "/login" });
   }, [navigate]);
 
+  // Close mobile drawer on route change
+  useEffect(() => { setMobileOpen(false); }, [pathname]);
+
   function signOut() {
     try { localStorage.removeItem("itu_auth"); } catch {}
     navigate({ to: "/login" });
@@ -73,9 +80,51 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-screen bg-background">
-      <aside
-        className={`flex flex-col ${collapsed ? "w-[78px]" : "w-[260px]"} shrink-0 bg-sidebar text-sidebar-foreground transition-all duration-200`}
+      {/* Mobile hamburger */}
+      <button
+        onClick={() => setMobileOpen(true)}
+        className="fixed left-3 top-3 z-30 grid h-10 w-10 place-items-center rounded-lg bg-sidebar text-sidebar-foreground shadow-lg lg:hidden"
+        aria-label="Abrir menu"
       >
+        <Menu className="h-5 w-5" />
+      </button>
+
+      {/* Mobile overlay */}
+      {mobileOpen && (
+        <button
+          aria-label="Fechar menu"
+          onClick={() => setMobileOpen(false)}
+          className="fixed inset-0 z-40 bg-black/50 lg:hidden"
+        />
+      )}
+
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 flex flex-col bg-sidebar text-sidebar-foreground transition-all duration-200 lg:static
+          ${collapsed ? "lg:w-[78px]" : "lg:w-[260px]"}
+          w-[270px] ${mobileOpen ? "translate-x-0" : "-translate-x-full"} lg:translate-x-0 shrink-0`}
+      >
+        {/* Mobile close + collapse desktop button */}
+        <div className="flex items-center justify-between px-3 pt-3 lg:hidden">
+          <span className="text-xs font-semibold tracking-wider text-sidebar-muted">MENU</span>
+          <button
+            onClick={() => setMobileOpen(false)}
+            className="grid h-8 w-8 place-items-center rounded-md text-sidebar-muted hover:bg-white/10 hover:text-sidebar-foreground"
+            aria-label="Fechar menu"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        {/* Desktop collapse button — moved to top, more visible */}
+        <button
+          onClick={() => setCollapsed((c) => !c)}
+          className="mx-3 mt-3 hidden items-center justify-center gap-2 rounded-lg bg-white/5 px-3 py-2 text-xs font-medium text-sidebar-muted hover:bg-white/10 hover:text-sidebar-foreground lg:flex"
+          title={collapsed ? "Expandir menu" : "Recolher menu"}
+        >
+          {collapsed ? <ChevronsRight className="h-4 w-4" /> : <ChevronsLeft className="h-4 w-4" />}
+          {!collapsed && <span>Recolher</span>}
+        </button>
+
         <div className="flex flex-col items-center gap-2 px-4 pt-6 pb-5">
           <img
             src={logo.url}
@@ -92,7 +141,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           )}
         </div>
 
-        <nav className="mt-2 flex-1 space-y-1 px-3">
+        <nav className="mt-2 flex-1 space-y-1 overflow-y-auto px-3">
           {nav.map((item) => {
             const inGroup = item.sub
               ? item.sub.some((s) => pathname === s.to || pathname.startsWith(s.to + "/"))
@@ -197,14 +246,6 @@ export function AppShell({ children }: { children: ReactNode }) {
             )}
           </div>
         </div>
-
-        <button
-          onClick={() => setCollapsed((c) => !c)}
-          className="flex items-center gap-2 border-t border-white/5 px-5 py-3.5 text-xs text-sidebar-muted hover:text-sidebar-foreground"
-        >
-          {collapsed ? <ChevronsRight className="h-4 w-4" /> : <ChevronsLeft className="h-4 w-4" />}
-          {!collapsed && <span>Recolher menu</span>}
-        </button>
       </aside>
 
       <main className="min-w-0 flex-1">{children}</main>
@@ -224,13 +265,14 @@ export function PageHeader({
   const unread = useUnreadCount();
   const user = useStore((s) => s.currentUser);
   return (
-    <div className="flex flex-wrap items-start justify-between gap-4 px-8 pt-7 pb-4">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight text-foreground">{title}</h1>
-        {subtitle && <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>}
+    <div className="flex flex-wrap items-start justify-between gap-4 px-4 pl-16 pt-5 pb-4 sm:px-6 lg:px-8 lg:pl-8 lg:pt-7">
+      <div className="min-w-0 flex-1">
+        <h1 className="truncate text-xl font-bold tracking-tight text-foreground sm:text-2xl lg:text-3xl">{title}</h1>
+        {subtitle && <p className="mt-1 text-xs text-muted-foreground sm:text-sm">{subtitle}</p>}
       </div>
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-2 sm:gap-3 lg:gap-4">
         {right}
+        <ThemeToggle />
         <Link to="/notificacoes" className="relative">
           <span className="grid h-10 w-10 place-items-center rounded-full text-muted-foreground hover:bg-muted">
             <Bell className="h-5 w-5" />
@@ -241,15 +283,15 @@ export function PageHeader({
             </span>
           )}
         </Link>
-        <div className="flex items-center gap-3 rounded-full pl-2 pr-3 py-1.5 hover:bg-muted">
+        <div className="hidden items-center gap-3 rounded-full pl-2 pr-3 py-1.5 hover:bg-muted sm:flex">
           <div className="grid h-9 w-9 place-items-center rounded-full bg-brand text-xs font-semibold text-brand-foreground">
             {user.initials}
           </div>
-          <div className="leading-tight">
+          <div className="hidden leading-tight lg:block">
             <div className="text-sm font-semibold">{user.name}</div>
             <div className="text-[11px] text-muted-foreground">{user.role}</div>
           </div>
-          <ChevronDown className="h-4 w-4 text-muted-foreground" />
+          <ChevronDown className="hidden h-4 w-4 text-muted-foreground lg:block" />
         </div>
       </div>
     </div>

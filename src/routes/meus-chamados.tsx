@@ -82,7 +82,7 @@ function MeusChamadosPage() {
         }
       />
 
-      <div className="space-y-5 px-8 pb-10">
+      <div className="space-y-5 px-4 pb-10 sm:px-6 lg:px-8">
         <div className="grid gap-4 md:grid-cols-4">
           <SummaryCard
             label="Em aberto"

@@ -210,7 +210,7 @@ function SolicitarPage() {
         subtitle="Abra uma nova solicitação para o setor responsável."
       />
 
-      <div className="space-y-5 px-8 pb-10">
+      <div className="space-y-5 px-4 pb-10 sm:px-6 lg:px-8">
         {showDraft && (
           <div className="card-base flex flex-wrap items-center justify-between gap-3 border-warning/30 bg-warning/5 p-4">
             <div className="text-sm">

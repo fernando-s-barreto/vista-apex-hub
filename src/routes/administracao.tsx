@@ -113,7 +113,7 @@ function AdminPage() {
     <AppShell>
       <PageHeader title="Administração" subtitle="Gerencie as configurações da plataforma." />
 
-      <div className="space-y-5 px-8 pb-10">
+      <div className="space-y-5 px-4 pb-10 sm:px-6 lg:px-8">
         {/* Module tabs */}
         <div className="grid gap-3 md:grid-cols-3 xl:grid-cols-5">
           {moduleDefs.map((m) => {

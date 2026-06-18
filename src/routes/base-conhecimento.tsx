@@ -96,7 +96,7 @@ function KbPage() {
     <AppShell>
       <PageHeader title="Base de Conhecimento" subtitle="Encontre artigos, tutoriais e respostas para facilitar o seu dia a dia." />
 
-      <div className="space-y-5 px-8 pb-10">
+      <div className="space-y-5 px-4 pb-10 sm:px-6 lg:px-8">
         <div className="flex gap-3">
           <div className="card-base relative flex-1">
             <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />

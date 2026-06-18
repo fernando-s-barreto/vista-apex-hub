@@ -1,7 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
-import logo from "@/assets/logo-ituniverse.png.asset.json";
 import { Lock, User as UserIcon, Loader2 } from "lucide-react";
 
 export const Route = createFileRoute("/login")({
@@ -42,7 +41,7 @@ function LoginPage() {
 
       <div className="relative z-10 mx-auto flex min-h-screen max-w-md flex-col items-center justify-center px-6">
         <div className="mb-6 flex flex-col items-center">
-          <img src={logo.url} alt="IT Universe" className="h-20 w-20 object-contain drop-shadow-[0_8px_24px_rgba(239,57,53,0.45)]" />
+          <img src="/logo-ituniverse.png" alt="IT Universe" className="h-20 w-20 object-contain drop-shadow-[0_8px_24px_rgba(239,57,53,0.45)]" />
           <div className="mt-3 text-center leading-tight">
             <div className="text-lg font-bold tracking-wide">IT UNIVERSE</div>
             <div className="text-[11px] font-semibold tracking-[0.22em] text-brand">DEMAND MANAGER</div>

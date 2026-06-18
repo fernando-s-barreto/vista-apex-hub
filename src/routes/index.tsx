@@ -168,6 +168,35 @@ function StarRating({ value }: { value: number }) {
 }
 
 function DashboardPage() {
+  return DashboardPageInner();
+}
+
+function Shortcut({
+  to, icon: Icon, title, desc, tone,
+}: {
+  to: string; icon: typeof PlusCircle; title: string; desc: string;
+  tone: "brand" | "info" | "warning" | "dark";
+}) {
+  const tones = {
+    brand: "bg-brand text-brand-foreground",
+    info: "bg-info text-white",
+    warning: "bg-warning text-foreground",
+    dark: "bg-foreground text-background",
+  };
+  return (
+    <Link to={to} className="card-base card-hover flex items-center gap-3 p-4">
+      <div className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl ${tones[tone]}`}>
+        <Icon className="h-6 w-6" />
+      </div>
+      <div className="min-w-0">
+        <div className="text-sm font-bold">{title}</div>
+        <div className="truncate text-xs text-muted-foreground">{desc}</div>
+      </div>
+    </Link>
+  );
+}
+
+function DashboardPageInner() {
   const demands = useStore((s) => s.demands);
   const unread = useUnreadCount();
 
